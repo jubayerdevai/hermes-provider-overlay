@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Local backups / scratch
+*.bak
+*.bak_*
+*.orig
+*.tmp
+
+# Secrets / environment (never commit)
+.env
+.env.*
+*.key
+*.pem
+*.token
+secrets.*
+
+# Logs and captured data
+*.log
+logs/
+last_sent.json
