@@ -11,12 +11,14 @@ It reads only; it never sends anything anywhere.
 
 ## What it shows
 
-- The provider/model of the most recent call (local, NVIDIA free tier, or paid
-  Claude API), colour-coded, with "NOW" while a call is live.
-- A one-hour tally of calls by tier.
-- An expandable **"anonymized (last sent)"** box showing the last request after
-  the privacy filter rewrote it, and a count of what was hidden — real values
-  are never shown.
+A compact box, top-right:
+
+```
+● nemo-3.5-super-120b   39m     dot green = free, red = paid; ▶ = a call in the last 20 s
+NV·S  $1  ✓5  ◈16               provider·tier; last hour: $ paid, ✓ free, ◈ anonymizer calls (all tools)
+↳ NV 1h   ◈ laguna-xs-2.1 6m    Hermes side task; last anonymized call
+▸ sent                          click: the last anonymized request (real values are never shown)
+```
 
 ## Running it
 
@@ -27,7 +29,7 @@ pythonw provider_overlay.pyw
 ```
 
 - **Drag** it with the left mouse button.
-- **Right-click** for the menu: show/hide details, show/hide the anonymized box,
+- **Right-click** for the menu: show/hide details, show/hide the sent box,
   **Hide to tray** (keeps running), or **Quit**.
 - A **system-tray icon** (dependency-free Win32, via `wintray.py`) has **Show
   overlay** and **Exit**. Double-clicking the tray icon shows the overlay again.
