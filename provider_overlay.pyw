@@ -34,6 +34,25 @@ def ago(ts):
 
 ROUTER = r"C:/Users/USER/AppData/Local/hermes/plugin-data/auto-router"
 PF_LAST = r"E:/privacy-filter/logs/last_sent.json"
+PF_AUDIT = r"E:/privacy-filter/logs/audit.log"
+
+def filter_usage():
+    """Every call that went through the anonymizer (Hermes AND other tools), from its audit log."""
+    import json, os
+    with open(PF_AUDIT, "rb") as f:
+        f.seek(max(0, os.path.getsize(PF_AUDIT) - 200_000))
+        data = f.read().decode("utf-8", "replace")
+    now, n, last = time.time(), 0, None
+    for line in data.splitlines():
+        try:
+            e = json.loads(line)
+            t = time.mktime(time.strptime(e["ts"], "%Y-%m-%d %H:%M:%S"))
+        except Exception:
+            continue
+        if now - t < 3600:
+            n += 1
+        last = (t, e.get("model"))
+    return n, last
 
 def router_latest():
     try:
@@ -91,7 +110,8 @@ head = tk.Label(row1, text="Hermes", fg="#e6edf3", bg="#111418", font=font_b, an
 when = tk.Label(row1, text="", fg="#8b949e", bg="#111418", font=font); when.pack(side="right")
 model_l = tk.Label(root, text="", fg="#c9d1d9", bg="#111418", font=font, anchor="w"); model_l.pack(fill="x", padx=10)
 aux_l = tk.Label(root, text="", fg="#8b949e", bg="#111418", font=font, anchor="w"); aux_l.pack(fill="x", padx=10)
-hour_l = tk.Label(root, text="", fg="#8b949e", bg="#111418", font=font, anchor="w"); hour_l.pack(fill="x", padx=10, pady=(0, 6))
+hour_l = tk.Label(root, text="", fg="#8b949e", bg="#111418", font=font, anchor="w"); hour_l.pack(fill="x", padx=10)
+pf_l = tk.Label(root, text="", fg="#58a6ff", bg="#111418", font=font, anchor="w"); pf_l.pack(fill="x", padx=10, pady=(0, 6))
 
 anon = {"on": False}
 anon_t = tk.Text(root, height=12, wrap="word", bg="#0d1117", fg="#c9d1d9", relief="flat",
@@ -167,6 +187,12 @@ def refresh():
                 hour_l.config(text=f"last hour: {paid} Claude calls · {free} free calls")
     except Exception as e:
         head.config(text="Hermes (waiting)"); model_l.config(text=type(e).__name__)
+    if details["on"]:
+        try:
+            n, last = filter_usage()
+            pf_l.config(text=f"anonymizer: {n} calls/h" + (f" · {short(last[1])} · {ago(last[0])}" if last else ""))
+        except Exception:
+            pf_l.config(text="anonymizer: no calls logged")
     refresh_anon()
     root.after(REFRESH_MS, refresh)
 
@@ -175,9 +201,10 @@ def do_move(e): root.geometry(f"+{root.winfo_x() + e.x - root._x}+{root.winfo_y(
 def toggle():
     details["on"] = not details["on"]
     if details["on"]:
-        aux_l.pack(fill="x", padx=10); hour_l.pack(fill="x", padx=10, pady=(0, 6)); apply_geom()
+        aux_l.pack(fill="x", padx=10); hour_l.pack(fill="x", padx=10)
+        pf_l.pack(fill="x", padx=10, pady=(0, 6)); apply_geom()
     else:
-        aux_l.pack_forget(); hour_l.pack_forget(); apply_geom()
+        aux_l.pack_forget(); hour_l.pack_forget(); pf_l.pack_forget(); apply_geom()
 # --- tray: hiding the overlay keeps it running; the tray icon brings it back ---
 # The box is borderless (no title bar), so "minimise/close" is the right-click
 # menu's "Hide to tray". A real Exit lives on the tray icon's own menu.
@@ -214,9 +241,9 @@ menu.add_command(label="Show/hide anonymized box", command=toggle_anon)
 menu.add_separator()
 menu.add_command(label="Hide to tray (keeps running)", command=hide_to_tray)
 menu.add_command(label="Quit overlay", command=real_quit)
-for w in (root, row1, dot, head, when, model_l, aux_l, hour_l, anon_t):
+for w in (root, row1, dot, head, when, model_l, aux_l, hour_l, pf_l, anon_t):
     w.bind("<Button-3>", lambda e: menu.tk_popup(e.x_root, e.y_root))
-for w in (root, row1, dot, head, when, model_l, aux_l, hour_l):
+for w in (root, row1, dot, head, when, model_l, aux_l, hour_l, pf_l):
     w.bind("<Button-1>", start_move); w.bind("<B1-Motion>", do_move)
     w.bind("<Button-3>", lambda e: menu.tk_popup(e.x_root, e.y_root))
 
