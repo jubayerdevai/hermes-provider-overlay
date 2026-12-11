@@ -14,9 +14,9 @@ It reads only; it never sends anything anywhere.
 A compact box, top-right:
 
 ```
-● nemo-3.5-super-120b   39m     dot green = free, red = paid; ▶ = a call in the last 20 s
-NV·S  $1  ✓5  ◈16               provider·tier; last hour: $ paid, ✓ free, ◈ anonymizer calls (all tools)
-↳ NV 1h   ◈ laguna-xs-2.1 6m    Hermes side task; last anonymized call
+● ◈ laguna-xs-2.1        8m     newest call from ANY tool (◈ = not Hermes); green free, red paid, ▶ = now
+H NV·S  $1  ✓5  ◈16             Hermes provider·tier; last hour: $ paid, ✓ free, ◈ anonymizer calls
+H nemo-3.5-super-120b 41m       Hermes's own last call (else its side task and the last anonymized call)
 ▸ sent                          click: the last anonymized request (real values are never shown)
 ```
 

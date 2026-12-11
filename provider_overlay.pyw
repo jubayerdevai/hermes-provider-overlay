@@ -1,8 +1,8 @@
 """Hermes provider overlay: a small always-on-top box (top-right), refreshed every 2 seconds.
 
-  ●/▶ model            age     dot: green free, red paid; ▶ = a call in the last 20 s
-  NV·S  $1 ✓5 ◈18          Hermes provider·tier, last hour: $ paid, ✓ free, ◈ anonymizer calls (all tools)
-  ↳ PC 1h  ◈ model 3m      Hermes side task; last anonymized call
+  ●/▶ [◈] model     age   newest call from any tool (◈ = not Hermes); green free, red paid
+  H NV·S  $1 ✓5 ◈18      Hermes provider·tier; last hour: $ paid, ✓ free, ◈ anonymizer calls
+  H model 41m             Hermes's own last call (else its side task and the last anonymized call)
 Drag with the left button. Right-click: details / sent box / tray / quit."""
 import queue, re, sqlite3, time, tkinter as tk
 try:
@@ -165,21 +165,19 @@ def refresh_anon():
     anon_t.config(state="disabled")
 
 def refresh():
-    tag, paid, free = "", 0, 0
-    side = ""
+    tag, paid, free, side = "", 0, 0, ""
+    hermes = None                          # (time, model, colour) of Hermes's own last call
     try:
         main, aux, hour = query()
         if main:
             label, color = classify(main[1], main[2], main[0])
             mts, mname, tier = main[3], main[0], ""
             rt = router_latest()
-            if rt and rt.get("ts", 0) >= (mts or 0) - 5:      # the router's pick is the real one
+            if rt and rt.get("ts", 0) >= (mts or 0) - 5:      # the router's pick is what really answered
                 label, color = classify(rt.get("provider"), "", rt.get("model"))
                 mts, mname = max(rt["ts"], mts or 0), rt.get("model")
                 tier = TIERS.get(rt.get("tier"), rt.get("tier") or "")
-            live = mts and time.time() - mts < ACTIVE_S
-            dot.config(fg=color, text="\u25b6" if live else "\u25cf")
-            head.config(text=short(mname, 20)); when.config(text=ago(mts))
+            hermes = (mts, mname, color)
             tag = label + (f"\u00b7{tier}" if tier else "")
         rs = router_hour()
         if rs:
@@ -192,16 +190,30 @@ def refresh():
             alabel, _ = classify(aux[1], aux[2], aux[0])
             side = f"\u21b3 {alabel} {ago(aux[3])}"
     except Exception as e:
-        head.config(text="\u2026"); tag = type(e).__name__
+        tag = type(e).__name__
     n, last = 0, None
     try:
         n, last = filter_usage()
     except Exception:
         pass
-    model_l.config(text=f"{tag}   ${paid}  \u2713{free}  \u25c8{n}")
+    # top line: the newest call from ANY tool. Another tool's call (via the anonymizer) carries a diamond.
+    other = last is not None and (hermes is None or last[0] > (hermes[0] or 0) + 60)
+    newest = (last[0], last[1], "#3fb950") if other else hermes
+    if newest:
+        ts, model, color = newest
+        live = ts and time.time() - ts < ACTIVE_S
+        dot.config(fg=color, text="\u25b6" if live else "\u25cf")
+        head.config(text=("\u25c8 " if other else "") + short(model, 18 if other else 20))
+        when.config(text=ago(ts))
+    else:
+        head.config(text="\u2026")
+    model_l.config(text=f"H {tag}   ${paid}  \u2713{free}  \u25c8{n}")
     if details["on"]:
-        seen = f"\u25c8 {short(last[1], 13)} {ago(last[0])}" if last else ""
-        aux_l.config(text="   ".join(x for x in (side, seen) if x))
+        if other and hermes:
+            aux_l.config(text=f"H {short(hermes[1], 20)} {ago(hermes[0])}")
+        else:
+            seen = f"\u25c8 {short(last[1], 13)} {ago(last[0])}" if last else ""
+            aux_l.config(text="   ".join(x for x in (side, seen) if x))
     refresh_anon()
     root.after(REFRESH_MS, refresh)
 
