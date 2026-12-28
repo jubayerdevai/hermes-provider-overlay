@@ -47,3 +47,7 @@ The overlay reads a local Hermes usage database and the privacy filter's
 `%LOCALAPPDATA%\hermes` and for the filter in `~/privacy-filter` (then
 `E:/privacy-filter`). Set `HERMES_HOME` or `PRIVACY_FILTER_DIR` to point
 elsewhere. No credentials are stored or read.
+
+## License
+
+License: MIT. See [LICENSE](LICENSE).
