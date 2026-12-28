@@ -43,6 +43,7 @@ pythonw provider_overlay.pyw
 ## Data sources (read-only, local)
 
 The overlay reads a local Hermes usage database and the privacy filter's
-`last_sent.json`. Those paths are machine-specific and are set near the top of
-`provider_overlay.pyw`; adjust them for your own setup. No credentials are
-stored or read.
+`last_sent.json` and audit log. By default it looks for Hermes in
+`%LOCALAPPDATA%\hermes` and for the filter in `~/privacy-filter` (then
+`E:/privacy-filter`). Set `HERMES_HOME` or `PRIVACY_FILTER_DIR` to point
+elsewhere. No credentials are stored or read.

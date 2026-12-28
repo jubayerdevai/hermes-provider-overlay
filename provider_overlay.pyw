@@ -4,13 +4,19 @@
   H NV·S  $1 ✓5 ◈18      Hermes provider·tier; last hour: $ paid, ✓ free, ◈ anonymizer calls
   H model 41m             Hermes's own last call (else its side task and the last anonymized call)
 Drag with the left button. Right-click: details / sent box / tray / quit."""
-import queue, re, sqlite3, time, tkinter as tk
+import os, queue, re, sqlite3, time, tkinter as tk
 try:
     import wintray                      # dependency-free Win32 tray icon (same folder)
 except Exception:
     wintray = None
 
-DB = r"C:/Users/USER/AppData/Local/hermes/state.db"
+# Paths: set HERMES_HOME or PRIVACY_FILTER_DIR to override the defaults.
+HERMES_HOME = os.environ.get("HERMES_HOME") or os.path.join(
+    os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "hermes")
+PF_DIR = os.environ.get("PRIVACY_FILTER_DIR") or next(
+    (d for d in (os.path.expanduser("~/privacy-filter"), "E:/privacy-filter") if os.path.isdir(d)),
+    os.path.expanduser("~/privacy-filter"))
+DB = os.path.join(HERMES_HOME, "state.db")
 REFRESH_MS = 2000
 ACTIVE_S = 20          # "now" if the last call was this recent
 
@@ -41,9 +47,9 @@ def ago(ts):
         return f"{s // 60}m"
     return f"{s // 3600}h"
 
-ROUTER = r"C:/Users/USER/AppData/Local/hermes/plugin-data/auto-router"
-PF_LAST = r"E:/privacy-filter/logs/last_sent.json"
-PF_AUDIT = r"E:/privacy-filter/logs/audit.log"
+ROUTER = os.path.join(HERMES_HOME, "plugin-data", "auto-router")
+PF_LAST = os.path.join(PF_DIR, "logs", "last_sent.json")
+PF_AUDIT = os.path.join(PF_DIR, "logs", "audit.log")
 
 def filter_usage():
     """Every call that went through the anonymizer (Hermes AND other tools), from its audit log."""
